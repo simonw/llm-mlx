@@ -247,7 +247,7 @@ class MlxModel(llm.Model):
                 else prompt.options.min_tokens_to_keep
             ),
         )
-        if prompt.options.seed:
+        if prompt.options.seed is not None:
             mx.random.seed(prompt.options.seed)
 
         max_tokens = DEFAULT_MAX_TOKENS
