@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 import llm_mlx
+import mlx.core as mx
 
 TINY_MODEL = "mlx-community/SmolLM-135M-Instruct-4bit"
 
@@ -18,8 +21,12 @@ def test_basic_prompt():
 
 def test_model_options():
     model = llm_mlx.MlxModel(TINY_MODEL)
-    response = model.prompt("hi", temperature=0.5, top_p=0.9, min_p=0.1, max_tokens=5)
-    output = response.text()
+    with patch.object(mx.random, "seed", wraps=mx.random.seed) as seed:
+        response = model.prompt(
+            "hi", seed=0, temperature=0.5, top_p=0.9, min_p=0.1, max_tokens=5
+        )
+        output = response.text()
+    seed.assert_any_call(0)
     assert len(output) < 200
     options = response.prompt.options
     assert options.max_tokens == 5
